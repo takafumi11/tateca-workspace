@@ -47,6 +47,8 @@ When you hand work to an agent, a CI run, or a build, know how long it should ta
 
 Merge every other PR yourself through poteto-mode's Shipping playbook. A PR merges when an agent that did not write its code verified its current head and posted `PASS` or `PASS+NOTES` on it, CI is green at that head, and its human gates are cleared (a requirements PR needs the PdM's approval). Keep cross-repository order: merge a requirements PR before the backend PR whose AC check reads it, then rerun that backend PR's Acceptance job, because CI reads the workspace's `main` when the job starts. Use the merge method the repository already uses, and read the PR back to confirm it merged.
 
+For a `tateca-ios` change, push the branch and tell the PdM its name: the PdM builds it from Xcode onto the test device, and that needs no verification. Verify only before a change goes to TestFlight, which happens when it merges into `main`. Never hold a branch back from device testing to wait for a verifier.
+
 Do not build a stack in which a human merges any PR. A stacked PR merges into its parent's branch, not `main`. Open the next PR against `main` after the first one lands.
 
 ## Git and GitHub
