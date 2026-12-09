@@ -11,7 +11,7 @@
 - AC は black-box テストで証明する
 - それ以外の進め方（調査、実装、検証、PR）は pstack に任せる
 
-Go 移行（`plans/go-migration.md`）とは関係なく、すべてのコンポーネントに当てはまる。
+すべてのコンポーネントに当てはまる。
 
 ## 目標とする流れ
 
@@ -122,7 +122,6 @@ T4（独立。iOS で機能開発を始める前）
 - [ ] 結果: `/tateca-mode` で作業を始めると、上の流れに沿って進む
 - [ ] 確認 live
   - 実際の小さな変更を1つ、`tateca-mode` で最後までやり切る（requirements.md → テスト → 実装 → 実物の確認 → PR）
-  - Go 移行中は backend に新機能を入れないので、試す変更は web の小さな変更にするか、Go 移行の P1-1（AC とテストの対応のルールを使う）にする
   - 終わったら `/pstack:reflect` で、学んだことを `tateca-mode` に反映する
 - [ ] 確認 perf: なし
 
@@ -136,7 +135,7 @@ workspace 側は、ワークスペースの構成変更で T2 より先に済ま
   - [ ] tateca-backend、tateca-web、tateca-ios: `AGENTS.md` にテストの慣習と、workspace の `product/requirements/` への参照を書く。backend の `AGENTS.md` にある、存在しないパスへの参照を直す
 - [x] 変更: 置き換え済みのスキルと文書を、まとめて削除した。新旧を並べて残していない
 - [ ] 結果: 開発の流れが `tateca-mode`、`sdd-requirements`、pstack だけで完結する
-- [ ] 確認 live: workspace の文書とスキルが参照しているパスが、すべて存在する（workspace 側は確認済み。凍結した `contracts/` の説明文に残る design.md への言及は、Go 移行の P5-3 で `contracts/` ごと削除する）。新しいセッションで「既存機能の改修」を `tateca-mode` で始めると、requirements の更新から始まる
+- [ ] 確認 live: workspace の文書とスキルが参照しているパスが、すべて存在する（workspace 側は確認済み。手書きの OpenAPI の `contracts/` は、Go 移行の P5-3 で削除した）。新しいセッションで「既存機能の改修」を `tateca-mode` で始めると、requirements の更新から始まる
 - [ ] 確認 perf: なし
 
 T3 の時点で T4 が終わっていなければ、T4 を tateca-ios の issue に移してから、このファイルを削除する。

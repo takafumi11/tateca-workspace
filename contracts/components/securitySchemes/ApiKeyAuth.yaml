@@ -1,4 +1,0 @@
-type: apiKey
-in: header
-name: X-API-Key
-description: API Key for internal system operations (EventBridge + Lambda)

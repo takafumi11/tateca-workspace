@@ -10,7 +10,6 @@ Tateca のプロダクト全体の正本を置くリポジトリです。要件�
 |---|---|---|
 | `product/overview.md` | Tateca とは何か、ドメインの全体像、要件の一覧 | 全員 |
 | `product/requirements/` | ドメインごとの要件と AC。振る舞いについて合意した正本 | PdM・Biz・エンジニア |
-| `contracts/`、`openapi.yaml` | 凍結した手書きの OpenAPI。正ではなく、Go 移行の後に削除する | （参照しない） |
 | `plans/` | 作業中の計画。作業が終わったら削除する | エンジニア |
 | `.claude/skills/` | エージェント用のスキル | AI エージェント |
 
@@ -25,8 +24,7 @@ backend の acceptance テスト（`tateca-backend/acceptance/run`）を流す�
 
 | ツール | 用途 |
 |---|---|
-| Docker（compose v2） | MySQL、WireMock、Java のサーバーを起動する |
-| JDK 25 | Java のサーバーをビルドする |
+| Docker（compose v2） | MySQL、WireMock、Go のサーバーを起動する |
 | Go 1.27 以上 | acceptance テストと、その確認ツール。mise を使うなら、`mise use -g go@1.27.4` で有効にするか、`mise exec go@1.27.4 -- go ...` で実行する |
 | jq、python3 | `acceptance/run` とテストの補助 |
 | gh | GitHub の PR と issue。リポジトリの持ち主（takafumi11）のアカウントでログインする |
@@ -44,4 +42,4 @@ backend の acceptance テスト（`tateca-backend/acceptance/run`）を流す�
 
 ## API の形とエラー
 
-API の形と、エンドポイントごとに返りうるエラーは、backend のコードで宣言し、テストで確かめます。OpenAPI は、外部に渡す必要が出たときにコードから生成します。手書きの OpenAPI から作っている docs.tateca.net は更新を止めており、Go 移行の後に片付けます。
+API の形と、エンドポイントごとに返りうるエラーは、backend のコードで宣言し、テストで確かめます。OpenAPI は、外部に渡す必要が出たときにコードから生成します。
