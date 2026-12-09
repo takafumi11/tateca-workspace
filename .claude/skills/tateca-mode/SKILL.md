@@ -12,8 +12,7 @@ Work as poteto-mode does, plus the rules below. Where they conflict, these rules
 
 1. Read pstack's poteto-mode in full and follow it: the newest `~/.claude/plugins/cache/cursor-plugins/pstack/*/skills/poteto-mode/SKILL.md`, and the Claude Code adapter it names. Pick the playbook it would pick.
 2. Read `tateca-workspace/AGENTS.md` and `tateca-workspace/product/overview.md`. Reach the other repositories as siblings (`../tateca-backend`, `../tateca-web`, `../tateca-ios`, `../tateca-infrastructure`, `../tateca-config`). If one is missing, stop and ask.
-3. While `tateca-workspace/plans/go-migration.md` exists, its migration rules apply to `tateca-backend`.
-4. Write everything the user reads in Japanese: replies, messages to agents and sessions, and tool descriptions. This holds right after reading English skills or writing English commits and PRs. Code, commits, and PRs follow each repository's convention.
+3. Write everything the user reads in Japanese: replies, messages to agents and sessions, and tool descriptions. This holds right after reading English skills or writing English commits and PRs. Code, commits, and PRs follow each repository's convention.
 
 ## Sources of truth
 

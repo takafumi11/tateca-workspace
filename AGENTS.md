@@ -2,7 +2,7 @@
 
 This file is the source of truth for agent behavior in this repository. `README.md` is the human-facing overview.
 
-`tateca-workspace` holds Tateca's product-level sources of truth: requirements with acceptance criteria (AC), the API contract, temporary plans, and agent skills. Implementation lives in the sibling repositories.
+`tateca-workspace` holds Tateca's product-level sources of truth: requirements with acceptance criteria (AC), temporary plans, and agent skills. Implementation lives in the sibling repositories.
 
 Read `product/overview.md` at the start of a session before doing Tateca work.
 
@@ -13,7 +13,7 @@ All Tateca repositories sit side by side in one parent directory. Reach them fro
 | Repository | Role |
 |---|---|
 | `tateca-workspace` | This repository |
-| `tateca-backend` | REST API. Java / Spring Boot today, migrating to Go (`plans/go-migration.md`) |
+| `tateca-backend` | REST API. Go, MySQL, and Firebase Auth on Railway |
 | `tateca-web` | Next.js. LP and read-only web view on tateca.net |
 | `tateca-ios` | SwiftUI iOS app, the main client |
 | `tateca-infrastructure` | AWS CDK. Lambda for the daily exchange-rate update |
@@ -23,6 +23,7 @@ System facts that cross repositories:
 
 - API: production `https://api.tateca.net`. There is no staging: each `tateca-backend` PR that changes Go code gets its own Railway environment `pr-<number>`, whose URL the PR comment gives. An iOS Debug build can point at it by setting `API_BASE_URL` in its scheme.
 - Authentication: `/internal/**` uses the `X-API-Key` header (called by Lambda). Every other path uses a Firebase ID token.
+- Maintenance mode: set `is_maintenance` in `tateca-config`'s `firebase-public/maintenance_mode.json`. Every iOS version reads that file; no app reads `maintenance` in `cloudflare-public/ios/v1/app-config.json` yet. Write `expected_fin_time` in UTC: the app reads it as UTC and shows it in the device's time zone.
 
 ## Where Things Live
 
@@ -30,7 +31,6 @@ System facts that cross repositories:
 |---|---|
 | `product/overview.md` | What Tateca is, the domain model, cross-domain terms |
 | `product/requirements/{domain}.md` | Requirements and ACs for one domain. The agreed source of truth for behavior |
-| `contracts/`, `openapi.yaml` | Frozen, hand-written OpenAPI. Not a source of truth; deleted after the Go migration (`plans/go-migration.md` P5-3) |
 | `plans/` | Plans for work in progress. Delete a plan when its work lands |
 | `.claude/skills/` | Agent skills for this project |
 
