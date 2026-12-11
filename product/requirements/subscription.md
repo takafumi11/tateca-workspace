@@ -25,7 +25,6 @@ Plus は、個人が iOS アプリから App Store で購入する、自動更�
 - 値段（月額 400 円・年額 3,000 円）、無料のお試し期間（1週間、1人1回まで）、家族共有を使わないことは App Store の設定で決まる。システムはこれらを判定しない
 - 解約の受付、返金を認めるかどうか、更新の失敗のあとの扱いは App Store が決め、結果は App Store からの通知で届く
 - App Store からの通知の受け口の認証は `access.md` R3 で定める
-- Plus は認証ユーザーに付くため、購入できるのは Apple ID でログインしている利用者だけとする（R4-AC7）。匿名の利用者は、先に Apple ID への引き継ぎ（auth-user R10）を行う
 
 ## Requirements
 
@@ -72,7 +71,7 @@ Plus は、個人が iOS アプリから App Store で購入する、自動更�
 
 ### R4: iOS アプリの購入画面
 
-**User Story:** 利用者として、何がいくらで、いつ請求され、どう解約できるかを確かめてから Plus を購入したい。また、機種変更やアプリの入れ直しのあとも、購入した Plus を失いたくない。
+**User Story:** 利用者として、何がいくらで、いつ請求され、どう解約できるかを確かめてから Plus を購入したい。
 
 #### Acceptance Criteria
 
@@ -82,5 +81,3 @@ Plus は、個人が iOS アプリから App Store で購入する、自動更�
 - **R4-AC4** GIVEN 利用者が Plus 会員でない WHEN iOS アプリで集計を開こうとする THEN システム SHALL 集計が Plus の機能であることを示し、Plus の購入画面へ進めるようにする
 - **R4-AC5** GIVEN 利用者が以前に同じ Apple ID で Plus を購入し、その有効期限が過ぎていない WHEN iOS アプリで購入の復元を行う THEN システム SHALL 利用者を Plus 会員として表示する
 - **R4-AC6** GIVEN 利用者が Plus 会員である WHEN iOS アプリの設定を開く THEN システム SHALL Plus の有効期限と、解約を含む App Store の管理画面へ進む操作を表示する
-- **R4-AC7** GIVEN 利用者が匿名でログインしている WHEN iOS アプリで Plus の購入画面へ進もうとする THEN システム SHALL 購入の操作を示さず、Apple ID への引き継ぎを案内する
-- **R4-AC8** GIVEN 利用者が R4-AC7 の案内から Apple ID への引き継ぎを済ませた WHEN 続けて Plus の購入画面へ進む THEN システム SHALL 購入の操作を示す
