@@ -25,6 +25,8 @@ Plus は、個人が iOS アプリから App Store で購入する、自動更�
 - 値段（月額 400 円・年額 3,000 円）、無料のお試し期間（1週間、1人1回まで）、家族共有を使わないことは App Store の設定で決まる。システムはこれらを判定しない
 - 解約の受付、返金を認めるかどうか、更新の失敗のあとの扱いは App Store が決め、結果は App Store からの通知で届く
 - App Store からの通知の受け口の認証は `access.md` R3 で定める
+- 匿名の利用者も購入できる。匿名の認証アカウントを失うと、Plus は新しい認証アカウントへ復元できない（R1-AC3）。解約は Apple ID の設定からできる
+- 更新の支払いに失敗したあとの猶予期間（Billing Grace Period）は使わない。支払いに失敗すると、Plus は有効期限で切れる（R2-AC3）
 
 ## Requirements
 
@@ -81,3 +83,4 @@ Plus は、個人が iOS アプリから App Store で購入する、自動更�
 - **R4-AC4** GIVEN 利用者が Plus 会員でない WHEN iOS アプリで集計を開こうとする THEN システム SHALL 集計が Plus の機能であることを示し、Plus の購入画面へ進めるようにする
 - **R4-AC5** GIVEN 利用者が以前に同じ Apple ID で Plus を購入し、その有効期限が過ぎていない WHEN iOS アプリで購入の復元を行う THEN システム SHALL 利用者を Plus 会員として表示する
 - **R4-AC6** GIVEN 利用者が Plus 会員である WHEN iOS アプリの設定を開く THEN システム SHALL Plus の有効期限と、解約を含む App Store の管理画面へ進む操作を表示する
+- **R4-AC7** GIVEN 利用者が匿名でログインしている WHEN iOS アプリで Plus の購入画面を開く THEN システム SHALL 購入の操作を示したうえで、アプリを削除したり機種を変えたりすると Plus とグループを引き継げないことを表示する
