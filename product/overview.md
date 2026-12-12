@@ -40,6 +40,7 @@ PdM・Biz・エンジニア・AI エージェントが、Tateca が何をする�
 | 通貨情報 | 通貨コード・日本語通貨名・英語通貨名・日本語国名・英語国名・通貨記号・記号位置を含む、通貨のメタデータ |
 | 取引の日付 | 利用者が取引に指定する日時。取引に適用する為替レートは、この日時を UTC に直した日付のもの |
 | 作成日時 | 取引がシステムに記録された日時。取引履歴の並び順に使い、取引を更新しても変わらない |
+| Plus 会員 | 有料プラン Plus の有効期限内にある認証ユーザー。グループ参加上限を受けず（group R3）、集計を見られる（category R5）。詳しくは `requirements/subscription.md` |
 | Web 閲覧用のサービスアカウント | Tateca の Web（tateca.net）がサーバー側で使うアカウント。グループの精算・取引の閲覧に使う。読み取りだけが許され、変更はできない（transaction R22） |
 
 ## 共通の決まり
@@ -58,6 +59,8 @@ PdM・Biz・エンジニア・AI エージェントが、Tateca が何をする�
 | グループ | `requirements/group.md` | グループの作成・取得・一覧・名前の更新、招待トークンによる参加、脱退 |
 | グループメンバー | `requirements/group-member.md` | 未参加メンバーの追加・削除 |
 | 取引 | `requirements/transaction.md` | 立替・返済の作成・取得・更新・削除、取引履歴、精算 |
+| カテゴリと集計 | `requirements/category.md` | 立替取引のカテゴリ、グループのカテゴリの管理、月別・カテゴリ別の集計 |
+| Plus | `requirements/subscription.md` | 有料プランの購入の記録、状態の確認、App Store からの通知の反映、iOS の購入画面 |
 | 為替レート | `requirements/exchange-rate.md` | 為替レートの取得、内部 API による毎日の更新 |
 
 ## requirements の書き方
