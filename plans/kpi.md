@@ -12,6 +12,7 @@
 - tateca.net の数字は、コードを書き換えずに毎日変わるようにする。
 - 費用は無料枠に収める。課金のアカウントは紐付ける（サンドボックスのままだと表が 60 日で消えるため）。予算のアラートをかける。
 - API と CLI で進める。人の手が要るのは、課金・同意・アカウントの作成だけにする。
+- ソースをまたいで人を突き合わせる鍵は、uid の SHA-256（小文字の16進）。生の uid は DB の外に出さない。iOS が Better Stack に送る `user_hash`、Firebase Analytics の user ID、BigQuery の写しは、どれもこの値。
 
 ## いまのデータ源と足りないもの
 
@@ -38,10 +39,10 @@ App Store の売上・分析・レビュー（Cloud Run ジョブ）───┘
                                                               └→ Looker Studio（必要になったら）
 ```
 
-- 本番 DB の写しは、Railway の cron（`ops/` に置く。`db-backup` と同じ形）で毎日 00:10 JST に取る。名前・メールアドレス・グループ名・取引名・招待トークンは写さない。uid とメンバーの UUID は写す（ソースをまたいで突き合わせるため）。
+- 本番 DB の写しは、Railway の cron（tateca-backend の `ops/kpi-daily`。`db-backup` と同じ形）で毎日 00:10 JST に取る。名前・メールアドレス・グループ名・取引名・グループ独自のカテゴリ名・招待トークンは写さない。uid はハッシュにして写し、メンバーの UUID はそのまま写す。メールは「Sign in with Apple で作ったか」の真偽だけにする（匿名のアカウントには `@firebase.com` の仮のメールが入っている）。
 - BigQuery への書き込みは load ジョブ（無料）で行う。表は日付で分ける。
 - 集計の日の区切りは JST。
-- BigQuery のデータセットは本人とジョブのサービスアカウントだけが読める。公開するのは `stats.json` の数字だけ。
+- BigQuery のデータセットは本人とジョブのサービスアカウントだけが読める。公開するのは `stats.json` の数字（LP に出している取引数と App Store の評価）だけ。公開のバケットは、名前を知っているファイルだけ読める（一覧は出ない）。
 
 ## 数える指標
 
@@ -60,26 +61,30 @@ KPI（毎日）:
 
 ## 段取り
 
-各段の「PdM」は人の手が要る作業。それ以外は API と CLI で進め、クラウドの資源を作る・本番に出す操作は、その都度承認を取ってから実行する。
+各段の「PdM」は人の手が要る作業。それ以外は API と CLI で進め、クラウドの資源を作る・本番に出す操作は、その都度承認を取ってから実行する。✅ は済んだもの。
 
-1. **土台**
-   - PdM: Google Cloud の課金のアカウントを Firebase のプロジェクトに紐付ける（カードの登録が要るため手作業）。`gcloud auth login` を1回打つ。
-   - API: BigQuery のデータセット、ジョブ用のサービスアカウント（最小の役割）、予算のアラートを作る。
-   - PdM: Slack の Incoming Webhook の URL を作る（Slack のアプリの作成は手作業）。
-2. **本番 DB → BigQuery → Slack**（最優先。日ごとの利用者数は貯め始めた日からしか取れない）
-   - 本番 DB の読み取り専用のユーザーを作る。作り方は PdM が決める（下の「決めること」）。
-   - Railway の cron のサービスを作り、写しと KPI の計算と Slack への投稿を動かす。Better Stack の心拍で、止まったら知らせる。
-3. **tateca.net の数字**: 集計のジョブが公開の `stats.json`（評価、評価の件数、取引数）を Cloud Storage に書く。tateca-web はそれを1日ごとに読み直し、読めないときは今の値を出す。tateca-web の PR のマージは本番のデプロイなので承認を取る。新しいレビューは毎朝の Slack に流し、LP に載せるかは人が選ぶ。
-4. **Better Stack のログ → BigQuery**: 毎日、前日の backend と iOS のログを写す。backend の request のログに uid を足す（応答は変わらない。マージは本番のデプロイなので承認を取る）。
+1. **土台** ✅（2026-12-21〜22）
+   - ✅ PdM: 課金のアカウントを Firebase のプロジェクトに紐付けた。開発用のアドレスに Owner を付けた。
+   - ✅ API: BigQuery のデータセット（生データと KPI、東京）、ジョブ用のサービスアカウント（クエリの実行と2つのデータセットへの書き込みだけ）、月の予算のアラートを作った。
+   - ✅ PdM: Slack のアプリと Incoming Webhook を作った。投稿先は KPI 専用のチャンネル。
+2. **本番 DB → BigQuery → Slack** ✅（2026-12-22 から毎日）
+   - ✅ 本番 DB に SELECT だけの利用者を手で作った。パスワードは Railway の変数にだけある。
+   - ✅ Railway の cron `kpi-daily` が、写し・KPI の計算・Slack への投稿をする。Better Stack の heartbeat（1日ごと、猶予1時間）で、止まったらメールが来る。
+   - 残り: 新規の継続率（始めた週ごと）の表。
+3. **tateca.net の数字** ✅（2026-12-22）
+   - ✅ `kpi-daily` が公開の `stats.json`（取引数、App Store の評価と件数）を Cloud Storage に書く。tateca.net は1時間ごとに読み直し、読めないときは手で書いた値を出す。
+   - 新しいレビューを毎朝の Slack に流し、BigQuery に貯める（tateca-backend の PR を確認中）。LP に載せるかは人が選ぶ。
+4. **Better Stack のログ → BigQuery**: 毎日、前日の backend と iOS のログを写す。backend の request のログに uid のハッシュを足す（応答は変わらない。マージは本番のデプロイなので承認を取る）。
 5. **Firebase**
-   - PdM: Analytics と Crashlytics を BigQuery につなぐ（Firebase の画面の操作。API でできるか先に調べる）。
-   - iOS: `setUserID` に uid を入れる。画面の表示と、API を呼ばない操作のイベントを送る。
+   - ✅ PdM: Analytics（毎日の書き出し、広告 ID なし）と Crashlytics を BigQuery につないだ（東京）。
+   - ✅ iOS（1.49.0）: `setUserID` に uid のハッシュを入れた。主な画面の表示（`screen_view`）と、招待の共有（`share`、送り先のアプリつき。閉じたら `share_cancelled`）を送る。広告の個人化を止め、広告 ID を読まない Firebase にした。
+   - 残り: 立替・返済の作成と編集、取引の詳細の画面のイベント（指定レートの iOS が入ってから）。購入画面を開く等の操作（Plus とあわせて）。
 6. **App Store Connect**
    - PdM: 売上レポートの vendor 番号を教える。分析レポートを一度だけ申し込める Admin の鍵を用意する（申し込んだら消してよい）。
-   - API: 売上、分析、レビューを毎日 BigQuery に写す。
+   - API: 売上と分析を毎日 BigQuery に写す。
 7. **Web**: 招待ページの表示と App Store への遷移を数える（GA4 を Firebase 経由で入れ、同じ BigQuery に書き出す案が第一候補）。
 
-## 決めること
+## 決めたこと
 
-- 本番 DB の読み取り専用のユーザーの作り方。migration にするとパスワードがリポジトリに入るため、手で作って PR に手順を残すか、パスワードを Railway の変数から渡す仕組みを作るか。
-- 操作の統計を増やすと、App Store の「App のプライバシー」（利用データ、ユーザーに紐付く）とプライバシーポリシーの記載が要る。「App のプライバシー」は API で変えられないので PdM が画面で直す。プライバシーポリシーは Plus の計画の段取り 5 で tateca-web に移すときに合わせる。
+- 本番 DB の読み取り専用のユーザーは手で作った（SELECT だけ）。migration にするとパスワードがリポジトリに入るため。
+- App Store の「App のプライバシー」は、操作の統計に合わせて PdM が直した（ユーザーに紐付く、トラッキングには使わない）。プライバシーポリシーは Plus の計画の段取り 5 で tateca-web に移すときに合わせる。
