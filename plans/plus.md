@@ -14,12 +14,13 @@
 
 1. （済、#388）backend A：Plus（購入の記録、状態、通知、署名の検証）、group R3 の上限を Plus で判定（`UNLIMITED_GROUP_UID` をやめる）、access R3。main の AC の照合を直す。
 2. （済、#389・#390）backend B：カテゴリと集計（category の全 AC）。A と並行。
+2a. backend C：収益の KPI（plans/kpi.md の新規購入・お試しから有料への転換・解約・有効な会員・MRR）のために、`subscription_transactions` に列を足す（migration 8 以降、応答の形は変えない）。今の列では、月額か年額か（`productId`）、お試しかどうか（`offerType`）、自動更新を止めたか（renewal info の `autoRenewStatus`、DID_CHANGE_RENEWAL_STATUS は今は何も残さない）が分からず、MRR・転換・解約が出せない。あわせて、Plus の判定を `original_transaction_id` ごとの最新の取引で行う直しもここで入れる。
 3. App Store Connect：期間・価格・お試し・表示名を画面で設定（API が商品の更新を断ったため手作業。PdM）。通知 V2 の URL を本番と Sandbox に設定。
 4. iOS：StoreKit 2、購入画面（subscription R4）、カテゴリの入力、集計の画面、Apple ID への引き継ぎ（auth-user R10）。引き継ぎは Firebase のアカウントの紐付けで uid が変わらない見込みなので、backend の変更は要らないはず（作る前に確かめる）。
    - 上限の拒否（409 `USER.MAX_GROUP_COUNT_EXCEEDED`）は、iOS #248 からサーバーの文言をそのまま出している。R4-AC3 では、そこから購入画面へ進めるようにする。
    - オフライン表示（iOS #255）は端末のホームの写しを Firebase の uid で照合する。引き継ぎで uid が変わらず、写しが残ることを確かめる。
    - 取引の DTO の rate_setting・has_custom_rate・decimal_amount と通貨の decimal_digits（iOS #256・#257）は optional。カテゴリの項目も同じく optional で足す。
-   - 計測（Firebase Analytics、iOS #249 の形。setUserID は SHA-256(uid)）のイベントの案：購入画面は `screen_view`（`screen_name` は `plus_purchase`）と、どこから開いたかの `plus_paywall_open`（`source` は `group_limit` / `summary` / `settings`）。購入は `plus_purchase_start`（`product_id`）、成功は Google Analytics の `purchase`（StoreKit 2 は `Analytics.logTransaction`）、`plus_purchase_cancelled`、`plus_purchase_failed`、復元は `plus_restore`（`result`）。引き継ぎは `apple_id_link_offer`、`apple_id_link`（`result`）。名前は KPI のセッション（plans/kpi.md）と合わせて、実装のときに決める。KPI に加入数や転換率を載せるかは PdM と未決。
+   - 計測（Firebase Analytics、iOS #249 の形。setUserID は SHA-256(uid)）のイベントの案：購入画面は `screen_view`（`screen_name` は `plus_purchase`）と、どこから開いたかの `plus_paywall_open`（`source` は `group_limit` / `summary` / `settings`）。購入は `plus_purchase_start`（`product_id`）、成功は Google Analytics の `purchase`（StoreKit 2 は `Analytics.logTransaction`）、`plus_purchase_cancelled`、`plus_purchase_failed`、復元は `plus_restore`（`result`）。引き継ぎは `apple_id_link_offer`、`apple_id_link`（`result`）。名前は KPI のセッション（plans/kpi.md）と合わせて、実装のときに決める。
 5. 規約：tateca-web に利用規約・プライバシーポリシー・特定商取引法の表示を移し、有料の条項を足す。プライバシーポリシーに Better Stack を足し、「Privary Policy」の綴りを直す。
 5a. App のプライバシー（ASC、API がないので PdM が画面で）：Plus の版で「購入 → 購入履歴」を足す。ユーザーに紐づく、目的は「App の機能」と「分析」（KPI が uid のハッシュで Plus の人数を数える）、トラッキングなし。1.49.0 の見直し（計測のユーザー ID・診断）と食い違わないようにする。
 6. 公開：iOS を審査に出す。通ったら本番の上限を 5 に切り替える。
