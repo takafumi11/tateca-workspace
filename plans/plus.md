@@ -8,7 +8,7 @@
 - 無料の上限 5 は、iOS の Plus 対応版を App Store に出す日に本番の設定で切り替える。それまで本番は 9 のまま。テストは 5 で確かめる。
 - API の追加は PdM が承認済み（2026-12-13）：購入の記録、Plus の状態、App Store からの通知の受け口、カテゴリの一覧・追加・名前の変更・削除、集計、取引の作成・更新・詳細・履歴のカテゴリ、拒否の「Plus 会員でない」。既存の応答は項目を足すだけで、今ある項目は変えない。
 - 匿名の利用者も買える。
-- 匿名から Apple ID への引き継ぎ（#41）を Plus の版で入れる（PdM、2026-12-22）。匿名で買う人には、引き継がないと Plus とグループを失うことを示し、引き継ぎへ案内する（subscription R4-AC7 を書き換える。#41 と一緒にマージする）。
+- 匿名から Apple ID への引き継ぎ（auth-user R10）を Plus の版で入れる（PdM、2026-12-22）。匿名で買う人には、引き継がないと Plus とグループを失うことを示し、引き継ぎへ案内する（subscription R4-AC7）。要件は main に入った（#41・#47・#48）。backend の AC の照合は R10 を iOS が証明するものとして数える（backend #404）。
 
 ## 段取り
 
@@ -16,12 +16,19 @@
 2. （済、#389・#390）backend B：カテゴリと集計（category の全 AC）。A と並行。
 3. App Store Connect：期間・価格・お試し・表示名を画面で設定（API が商品の更新を断ったため手作業。PdM）。通知 V2 の URL を本番と Sandbox に設定。
 4. iOS：StoreKit 2、購入画面（subscription R4）、カテゴリの入力、集計の画面、Apple ID への引き継ぎ（auth-user R10）。引き継ぎは Firebase のアカウントの紐付けで uid が変わらない見込みなので、backend の変更は要らないはず（作る前に確かめる）。
-5. 規約：tateca-web に利用規約・プライバシーポリシー・特定商取引法の表示を移し、有料の条項を足す。
+   - 上限の拒否（409 `USER.MAX_GROUP_COUNT_EXCEEDED`）は、iOS #248 からサーバーの文言をそのまま出している。R4-AC3 では、そこから購入画面へ進めるようにする。
+   - オフライン表示（iOS #255）は端末のホームの写しを Firebase の uid で照合する。引き継ぎで uid が変わらず、写しが残ることを確かめる。
+   - 取引の DTO の rate_setting・has_custom_rate・decimal_amount と通貨の decimal_digits（iOS #256・#257）は optional。カテゴリの項目も同じく optional で足す。
+   - 計測（Firebase Analytics、iOS #249 の形。setUserID は SHA-256(uid)）のイベントの案：購入画面は `screen_view`（`screen_name` は `plus_purchase`）と、どこから開いたかの `plus_paywall_open`（`source` は `group_limit` / `summary` / `settings`）。購入は `plus_purchase_start`（`product_id`）、成功は Google Analytics の `purchase`（StoreKit 2 は `Analytics.logTransaction`）、`plus_purchase_cancelled`、`plus_purchase_failed`、復元は `plus_restore`（`result`）。引き継ぎは `apple_id_link_offer`、`apple_id_link`（`result`）。名前は KPI のセッション（plans/kpi.md）と合わせて、実装のときに決める。KPI に加入数や転換率を載せるかは PdM と未決。
+5. 規約：tateca-web に利用規約・プライバシーポリシー・特定商取引法の表示を移し、有料の条項を足す。プライバシーポリシーに Better Stack を足し、「Privary Policy」の綴りを直す。
+5a. App のプライバシー（ASC、API がないので PdM が画面で）：Plus の版で「購入 → 購入履歴」を足す。ユーザーに紐づく、目的は「App の機能」と「分析」（KPI が uid のハッシュで Plus の人数を数える）、トラッキングなし。1.49.0 の見直し（計測のユーザー ID・診断）と食い違わないようにする。
 6. 公開：iOS を審査に出す。通ったら本番の上限を 5 に切り替える。
 
 ## 気をつけること
 
-- Apple の審査と TestFlight の購入は Sandbox の取引になる。本番のサーバーも Sandbox の取引を受け付ける必要がある。
-- 管理者のアカウントは参加グループが上限に達している。改善のセッションが、migration で手動の Plus（期限は遠い先の日付）を付ける（2026-12-22）。済んだら本番の Railway から古い `UNLIMITED_GROUP_UID` を消す。
-- 本番は Sandbox の取引も Plus と数えるので、TestFlight の購入で本番の Plus になる。審査のために残す。
-- 1.49.0 の #40（金額の小数）は金額の列を int から変える。集計（`internal/transaction/summary.go` の `inYen`）も小数に合わせて直す必要がある。また本番の `transaction_obligations` には、メンバーが消えた行が5件ある。MySQL 9.6 以降は表を作り直すときに既存の外部キーを確かめ直すので、この表の ALTER は先にこの5件を直さないと失敗する（migration 4 と同じ型）。migration の番号は、管理者の付与と #40 で重ならないようにする。
+- Apple の審査と TestFlight の購入は Sandbox の取引になる。本番のサーバーも Sandbox の取引を受け付けるので、TestFlight の購入で本番の Plus になる。審査のために残す。KPI（ops/kpi-daily）は environment が `Production` の取引だけを数えるので、Sandbox と手動の付与は入らない。
+- 管理者のアカウントは backend #402（migration 5、environment `Manual`、期限 9999-12-31）で Plus にした。`UNLIMITED_GROUP_UID` は本番から消した（2026-12-22）。設定画面の有効期限（R4-AC6）では管理者に 9999 年が出る。iOS の日付の読み取りが 9999 年を受け付けることを確かめる。
+- 本番の `FREE_GROUP_LIMIT` は 9。Plus の版の公開の日に 5 にする。
+- 取引の形が Plus の作業のあいだに変わった：指定レート（backend #399、migration 6）と金額の小数（#405、migration 7、`decimal_amount` decimal(14,4)）。集計は取引ごとのレートで、小数のまま換算する（category R6-AC4・R6-AC10）。次の migration は 8。取引の応答のゴールデンには rate_setting・decimal_amount・decimal_digits が入っている。
+- 本番の `transaction_obligations` には、メンバーが消えた行が5件ある。MySQL 9.6 以降は表を作り直す ALTER で既存の外部キーを確かめ直すので、この表を作り直す migration は先にこの5件を直す（直し方は PdM が決める）。#399・#405 は作り直さない形で避けた。
+- iOS 1.48.0 は公開済み。1.49.0（Plus なし）は改善のセッションが進めている。Plus は 1.49.0 には入らない。
