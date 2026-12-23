@@ -21,7 +21,7 @@
    - オフライン表示（iOS #255）は端末のホームの写しを Firebase の uid で照合する。引き継ぎで uid が変わらず、写しが残ることを確かめる。
    - 取引の DTO の rate_setting・has_custom_rate・decimal_amount と通貨の decimal_digits（iOS #256・#257）は optional。カテゴリの項目も同じく optional で足す。
    - 計測（Firebase Analytics、iOS #249 の形。setUserID は SHA-256(uid)）：購入画面は `AnalyticsScreen` に `plusPaywall = "plus_paywall"` を足して `.trackScreen` を付け、どこから開いたかを `plus_paywall_open`（`source` は `group_limit` / `summary` / `settings`）で送る。購入は `plus_purchase_start`・`plus_purchase_complete`・`plus_purchase_cancelled`・`plus_purchase_failed`（どれも `product_id` だけ）、復元は `plus_restore`（`result`）。金額と取引 ID は送らない（Google Analytics の `purchase` や `logTransaction` は使わない）。収益の数字は DB の取引から KPI が出す。引き継ぎは `apple_id_link_offer`、`apple_id_link`（`result`）。KPI のセッション（b0・5f）と合意した名前（2026-12-23）。
-   - 引き継ぎ（R10-AC9）はメールを変えないので、引き継いだあとも email は `anonymous-<uid>@firebase.com` のまま。KPI の has_email（backend #400）では Apple ID に引き継いだ人を見分けられない。見分けるなら、iOS の引き継ぎのときに別の手がかり（例：サーバーに知らせる）が要る。KPI のセッションと決める。
+   - 引き継ぎ（R10-AC9）はメールを変えないので、引き継いだあとも email は `anonymous-<uid>@firebase.com` のまま。KPI の has_email（backend #400）では Apple ID に引き継いだ人を見分けられない。KPI は引き継いだ人を `apple_id_link` のイベントで数える（plans/kpi.md、2026-12-23）ので、サーバーへの知らせは足さない。
 5. 規約：tateca-web に利用規約・プライバシーポリシー・特定商取引法の表示を移し、有料の条項を足す。プライバシーポリシーに Better Stack を足し、「Privary Policy」の綴りを直す。
 5a. App のプライバシー（ASC、API がないので PdM が画面で）：Plus の版で「購入 → 購入履歴」を足す。ユーザーに紐づく、目的は「App の機能」と「分析」（KPI が uid のハッシュで Plus の人数を数える）、トラッキングなし。1.49.0 の見直し（計測のユーザー ID・診断）と食い違わないようにする。
 6. 公開：iOS を審査に出す。通ったら本番の上限を 5 に切り替える。
