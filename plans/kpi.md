@@ -52,7 +52,7 @@ KPI（毎日）:
 - 利用: DAU・WAU・MAU、新しいグループ、新しい取引（立替・返済）、取引があったグループ
 - 定着: 新しい利用者の 1・7・30 日後の継続率（始めた週ごと）
 - 広がり: 招待で参加した人数、招待ページの表示から参加までの割合
-- 収益（Plus の公開後）: 新規購入、お試しから有料への転換、解約、有効な会員、MRR
+- 収益（Plus の公開後）: 新規購入、お試しから有料への転換、解約、有効な会員、MRR。数えるのは environment が Production の取引だけ（Sandbox と管理者の手動の付与 `Manual` は入れない）
 - 品質: API の 5xx の率と p95、クラッシュしなかった利用者の割合、App Store の評価
 
 北極星の指標は「週に取引を記録したグループ数」。
@@ -80,7 +80,7 @@ KPI（毎日）:
    - ✅ PdM: Analytics（毎日の書き出し、広告 ID なし）と Crashlytics を BigQuery につないだ（東京）。
    - ✅ iOS（1.49.0）: `setUserID` に uid のハッシュを入れた。主な画面の表示（`screen_view`）と、招待の共有（`share`、送り先のアプリつき。閉じたら `share_cancelled`）を送る。広告の個人化を止め、広告 ID を読まない Firebase にした。
    - ✅ iOS（1.49.0）: 立替の作成と編集の画面（`loan_create`、`loan_edit`）。オフラインで作成のボタンが断られたときは数えない。
-   - 残り: 購入画面を開く等の操作（Plus とあわせて）。
+   - 残り: Plus のイベント。名前の案は `plans/plus.md`（購入画面の `screen_view` と `plus_paywall_open`、`plus_purchase_start`・`purchase`・`plus_purchase_cancelled`・`plus_purchase_failed`、`plus_restore`、`apple_id_link_offer`・`apple_id_link`）。iOS の実装のときに合わせて決める。
 6. **App Store Connect**
    - PdM: 売上レポートの vendor 番号を教える。分析レポートを一度だけ申し込める Admin の鍵を用意する（申し込んだら消してよい）。
    - API: 売上と分析を毎日 BigQuery に写す。
