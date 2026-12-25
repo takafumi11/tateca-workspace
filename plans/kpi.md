@@ -19,7 +19,7 @@
 | データ源 | いま取れるもの | 足りないもの・足す作業 |
 |---|---|---|
 | 本番 DB（Railway の MySQL） | 利用者、グループ、メンバー、取引、義務、Plus の購入の行と作成日時。最終ログイン日時 | 外から読めない。最終ログイン日時は最新の1件だけ → 毎日の写しを貯めて、日ごとの利用者数を出す |
-| backend のログ（Better Stack） | すべてのリクエストの endpoint、status、latency | **uid が入っていない** → 誰の操作か数えられない。**保存は約3日** → 毎日 BigQuery に写す |
+| backend のログ（Better Stack） | すべてのリクエストの endpoint、status、latency | **uid が入っていない** → 誰の操作か数えられない。**保存は約3日** → 毎日 BigQuery に写す（どちらも段取り 4 で済み） |
 | iOS のログ（Better Stack） | 起動、ログイン、グループの切り替え、API の呼び出し、失敗（uid、端末、版つき） | v1.47.0 の後に入ったため、本番には次の版から届く |
 | Firebase Analytics（iOS） | 自動のイベント（初回起動、セッション）と、エラーのイベント1種類 | 画面の表示と、API を呼ばない操作（購入画面を開く、招待を共有する等）を送っていない。`setUserID` をしていないので DB と突き合わせられない。BigQuery に書き出していない |
 | Firebase Crashlytics（iOS） | クラッシュ | BigQuery に書き出していない |
@@ -71,20 +71,27 @@ KPI（毎日）:
    - ✅ 本番 DB に SELECT だけの利用者を手で作った。パスワードは Railway の変数にだけある。
    - ✅ Railway の cron `kpi-daily` が、写し・KPI の計算・Slack への投稿をする。Better Stack の heartbeat（1日ごと、猶予1時間）で、止まったらメールが来る。
    - ✅ まとめの各行に前日比と先週比を付けた（2026-12-23）。比べる日のデータがない間は、その比較だけ出さない。
-   - 残り: 新規の継続率（始めた週ごと）の表。
+   - ✅ 新規の継続率（始めた週ごと、1・7・30 日後）の表を毎日作り直す（2026-12-25）。その日に来たかは、DB の最終ログインの写しと、API と iOS のログの `user_hash` で見る。全員がその日を迎えた週だけ Slack に出す。
 3. **tateca.net の数字** ✅（2026-12-22）
    - ✅ `kpi-daily` が公開の `stats.json`（取引数、App Store の評価と件数）を Cloud Storage に書く。tateca.net は1時間ごとに読み直し、読めないときは手で書いた値を出す。
    - ✅ 新しいレビューを BigQuery に貯め、毎朝 Slack に流す（2026-12-22）。LP に載せるかは人が選ぶ。
-4. **Better Stack のログ → BigQuery**: 毎日、前日の backend と iOS のログを写す。backend の request のログに uid のハッシュを足す（応答は変わらない。マージは本番のデプロイなので承認を取る）。
+4. **Better Stack のログ → BigQuery** ✅（2026-12-25 から毎日）
+   - ✅ `kpi-daily` が毎晩、前々日の backend の request のログと iOS のイベントを写す（前日の分はまだ Better Stack の保管に移りきっていないため）。読み取り専用の接続を使う。/health と生の path は写さない。
+   - ✅ backend の request のログに、uid のハッシュ（`user_hash`）と、route の型の path（`/auth/users/{uid}` など。生の uid が残らない）を足した（2026-12-24 にデプロイ）。
+   - ✅ 操作の表（日×データ源×操作の種類で、件数・人数・失敗・p95）を毎日作る。データ源は Analytics のイベント（画面は `screen_view:<画面名>`）、API の endpoint、iOS のイベント。Analytics は届いた後も3日間変わるので、直近の4日を毎回作り直す。
+   - ✅ Slack のまとめに、API のリクエスト数・5xx の率・p95 の行を足した。
 5. **Firebase**
    - ✅ PdM: Analytics（毎日の書き出し、広告 ID なし）と Crashlytics を BigQuery につないだ（東京）。
    - ✅ iOS（1.49.0）: `setUserID` に uid のハッシュを入れた。主な画面の表示（`screen_view`）と、招待の共有（`share`、送り先のアプリつき。閉じたら `share_cancelled`）を送る。広告の個人化を止め、広告 ID を読まない Firebase にした。
    - ✅ iOS（1.49.0）: 立替の作成と編集の画面（`loan_create`、`loan_edit`）。オフラインで作成のボタンが断られたときは数えない。
+   - ✅ iOS（1.49.0）: どのビルドでもイベント名に `debug_` が付いていた。Debug のビルドだけに付くよう直した。シミュレータのテストの分は `debug_` のまま本番の Analytics に届くので、集計では `debug_` の名前を除く。それより前の版の数字は、`debug_` の名前で見る。
+   - ✅ `kpi-daily` のサービスアカウントに、Analytics の書き出しのデータセットの読み取りを付けた。
    - 残り: Plus のイベント。名前の案は `plans/plus.md`（購入画面の `screen_view`（`screen_name` = `plus_paywall`）と `plus_paywall_open`、`plus_purchase_start`・`plus_purchase_complete`・`plus_purchase_cancelled`・`plus_purchase_failed`、`plus_restore`、`apple_id_link_offer`・`apple_id_link`）。購入のイベントは `product_id` だけで、金額と取引 ID は送らない。iOS の実装のときに合わせて決める。
 6. **App Store Connect**
-   - PdM: 売上レポートの vendor 番号を教える。分析レポートを一度だけ申し込める Admin の鍵を用意する（申し込んだら消してよい）。
-   - API: 売上と分析を毎日 BigQuery に写す。
-7. **Web**: 招待ページの表示と App Store への遷移を数える（GA4 を Firebase 経由で入れ、同じ BigQuery に書き出す案が第一候補）。
+   - ✅ PdM: vendor 番号と、売上と分析レポートを読む鍵（Sales と Access to Reports）を用意した。分析レポートは一度きりの Admin の鍵で申し込み（継続して出るもの）、その鍵はすぐ無効にした。
+   - ✅ `kpi-daily` が毎晩、直近3日分の売上レポート（日ごとの概要）を写す（2026-12-26 から）。Slack に新規ダウンロード（うち日本）、再ダウンロード、アップデート、アプリ内課金（更新と返金を含む）の行を出す。
+   - 残り: 分析レポート（表示回数、転換率など）の写し。最初のレポートが出てから作る。
+7. **Web**（PdM の判断で後回し）: 招待ページの表示と App Store への遷移を数える（GA4 を Firebase 経由で入れ、同じ BigQuery に書き出す案が第一候補）。
 
 8. **通知の整理** ✅（2026-12-23）
    - ✅ PdM: Slack のチャンネルを3つに分けた。KPI のまとめは KPI 専用のチャンネル、App Store のレビューと TestFlight のお知らせは App Store 用のチャンネル、障害は障害用のチャンネル。
