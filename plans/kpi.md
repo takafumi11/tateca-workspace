@@ -39,7 +39,7 @@ App Store の売上・分析・レビュー（Cloud Run ジョブ）───┘
                                                               └→ Looker Studio（必要になったら）
 ```
 
-- 本番 DB の写しは、Railway の cron（tateca-backend の `ops/kpi-daily`。`db-backup` と同じ形）で毎日 00:10 JST に取る。名前・メールアドレス・グループ名・取引名・グループ独自のカテゴリ名・招待トークンは写さない。uid はハッシュにして写し、メンバーの UUID はそのまま写す。メールは「Sign in with Apple で作ったか」の真偽だけにする（匿名のアカウントには `@firebase.com` の仮のメールが入っている）。
+- 本番 DB の写しは、Railway の cron（tateca-backend の `ops/kpi-daily`。`db-backup` と同じ形）で毎日 00:10 JST に取る。名前・メールアドレス・グループ名・取引名・グループが作ったイベント（以前のカテゴリ）の名前・招待トークンは写さない。uid はハッシュにして写し、メンバーの UUID はそのまま写す。メールは「Sign in with Apple で作ったか」の真偽だけにする（匿名のアカウントには `@firebase.com` の仮のメールが入っている）。
 - BigQuery への書き込みは load ジョブ（無料）で行う。表は日付で分ける。
 - 集計の日の区切りは JST。
 - BigQuery のデータセットは本人とジョブのサービスアカウントだけが読める。公開するのは `stats.json` の数字（LP に出している取引数と App Store の評価）だけ。公開のバケットは、名前を知っているファイルだけ読める（一覧は出ない）。
