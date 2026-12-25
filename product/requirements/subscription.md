@@ -3,7 +3,7 @@
 ## Introduction
 
 Tateca は旅行・食事・イベントなど日常の割り勘シーンにおける共有費用を管理するアプリケーションである。
-Plus は、個人が iOS アプリから App Store で購入する、自動更新の有料プラン（月額・年額）である。Plus 会員はグループ参加上限を受けず（group R3）、集計を見られる（category R5）。
+Plus は、個人が iOS アプリから App Store で購入する、自動更新の有料プラン（月額・年額）である。Plus 会員はグループ参加上限を受けない（group R3）。
 
 代金の請求、自動更新、解約、返金の手続きは App Store が行う。システムは、App Store が署名した購入の情報と、App Store からの通知をもとに、だれがいつまで Plus 会員かを記録する。
 
@@ -80,7 +80,6 @@ Plus は、個人が iOS アプリから App Store で購入する、自動更�
 - **R4-AC1** GIVEN 利用者が Plus 会員でない WHEN iOS アプリで Plus の購入画面を開く THEN システム SHALL Plus で使えるようになること、月額と年額の価格と期間、自動更新されること、無料のお試し期間とその後に請求される価格、解約の方法を、購入の操作より前に表示する
 - **R4-AC2** GIVEN 利用者が Plus の購入画面を開いている WHEN 画面を確認する THEN システム SHALL 利用規約とプライバシーポリシーへのリンクを表示する
 - **R4-AC3** GIVEN 利用者が Plus 会員でない WHEN グループの作成または参加がグループ参加上限で拒否される THEN システム SHALL 上限の数と、Plus で上限がなくなることを示し、Plus の購入画面へ進めるようにする
-- **R4-AC4** GIVEN 利用者が Plus 会員でない WHEN iOS アプリで集計を開こうとする THEN システム SHALL 集計が Plus の機能であることを示し、Plus の購入画面へ進めるようにする
 - **R4-AC5** GIVEN 利用者が以前に同じ Apple ID で Plus を購入し、その有効期限が過ぎていない WHEN iOS アプリで購入の復元を行う THEN システム SHALL 利用者を Plus 会員として表示する
 - **R4-AC6** GIVEN 利用者が Plus 会員である WHEN iOS アプリの設定を開く THEN システム SHALL Plus の有効期限と、解約を含む App Store の管理画面へ進む操作を表示する
 - **R4-AC7** GIVEN 利用者が匿名でログインしている WHEN iOS アプリで Plus の購入画面を開く THEN システム SHALL 購入の操作を示したうえで、Apple ID に引き継がないとアプリの削除や機種の変更で Plus とグループを引き継げないことを表示し、Apple ID への引き継ぎ（`auth-user.md` R10）へ進めるようにする
