@@ -18,7 +18,7 @@
 
 | データ源 | いま取れるもの | 足りないもの・足す作業 |
 |---|---|---|
-| 本番 DB（Railway の MySQL） | 利用者、グループ、メンバー、取引、義務、Plus の購入の行と作成日時。最終ログイン日時 | 外から読めない。最終ログイン日時は最新の1件だけ → 毎日の写しを貯めて、日ごとの利用者数を出す |
+| 本番 DB（Railway の MySQL） | 利用者、グループ、メンバー、取引、義務の行と作成日時。最終ログイン日時 | 外から読めない。最終ログイン日時は最新の1件だけ → 毎日の写しを貯めて、日ごとの利用者数を出す |
 | backend のログ（Better Stack） | すべてのリクエストの endpoint、status、latency | **uid が入っていない** → 誰の操作か数えられない。**保存は約3日** → 毎日 BigQuery に写す（どちらも段取り 4 で済み） |
 | iOS のログ（Better Stack） | 起動、ログイン、グループの切り替え、API の呼び出し、失敗（uid、端末、版つき） | v1.47.0 の後に入ったため、本番には次の版から届く |
 | Firebase Analytics（iOS） | 自動のイベント（初回起動、セッション）と、エラーのイベント1種類 | 画面の表示と、API を呼ばない操作（購入画面を開く、招待を共有する等）を送っていない。`setUserID` をしていないので DB と突き合わせられない。BigQuery に書き出していない |
@@ -52,7 +52,7 @@ KPI（毎日）:
 - 利用: DAU・WAU・MAU、新しいグループ、新しい取引（立替・返済）、取引があったグループ
 - 定着: 新しい利用者の 1・7・30 日後の継続率（始めた週ごと）
 - 広がり: 招待で参加した人数、招待ページの表示から参加までの割合
-- 収益（Plus の公開後）: 新規購入、お試しから有料への転換、解約、有効な会員、MRR。数えるのは environment が Production の取引だけ（Sandbox と管理者の手動の付与 `Manual` は入れない）。今の `subscription_transactions` で出せるのは新規購入と有効な会員だけ。転換（お試しかどうか）、解約（自動更新を止めたこと）、MRR（月額か年額か、値段）は、backend が列を足したら（`plans/plus.md`）
+- 収益: 応援（設定から送る消耗型のアプリ内課金。160円・480円・980円の3段階で、何度でも送れる）の件数（段階ごと）と、Apple から受け取る額。サーバーには記録しないので、App Store の売上レポートの SKU（段階ごとの product_id）から数える。返金は負の件数で入る。2026-12-27 に PdM が Plus（サブスクリプション）をやめ、応援に替えた。Plus の写しと列は kpi-daily から外し、BigQuery の過去の写し（管理者の付与の1件だけ）も消した
 - 品質: API の 5xx の率と p95、クラッシュしなかった利用者の割合、App Store の評価
 
 北極星の指標は「週に取引を記録したグループ数」。
@@ -86,7 +86,7 @@ KPI（毎日）:
    - ✅ iOS（1.49.0）: 立替の作成と編集の画面（`loan_create`、`loan_edit`）。オフラインで作成のボタンが断られたときは数えない。
    - ✅ iOS（1.49.0）: どのビルドでもイベント名に `debug_` が付いていた。Debug のビルドだけに付くよう直した。シミュレータのテストの分は `debug_` のまま本番の Analytics に届くので、集計では `debug_` の名前を除く。それより前の版の数字は、`debug_` の名前で見る。
    - ✅ `kpi-daily` のサービスアカウントに、Analytics の書き出しのデータセットの読み取りを付けた。
-   - 残り: Plus のイベント。名前の案は `plans/plus.md`（購入画面の `screen_view`（`screen_name` = `plus_paywall`）と `plus_paywall_open`、`plus_purchase_start`・`plus_purchase_complete`・`plus_purchase_cancelled`・`plus_purchase_failed`、`plus_restore`、`apple_id_link_offer`・`apple_id_link`）。購入のイベントは `product_id` だけで、金額と取引 ID は送らない。iOS の実装のときに合わせて決める。
+   - 残り: 応援のイベント（2026-12-28 に課金のセッションと合意）。設定の応援の画面は `screen_view`（`screen_name` = `support`）、送る操作は `support_purchase_start`・`support_purchase_complete`・`support_purchase_cancelled`・`support_purchase_failed`。パラメータは `product_id` と `store_environment`（StoreKit の Production・Sandbox・Xcode）だけで、金額と取引 ID は送らない。TestFlight のビルドも決めた名前で送るので、Sandbox の分は `store_environment` で除く。`support_purchase_complete` は StoreKit で検証済み（verified）になった時点。
 6. **App Store Connect**
    - ✅ PdM: vendor 番号と、売上と分析レポートを読む鍵（Sales と Access to Reports）を用意した。分析レポートは一度きりの Admin の鍵で申し込み（継続して出るもの）、その鍵はすぐ無効にした。
    - ✅ `kpi-daily` が毎晩、直近3日分の売上レポート（日ごとの概要）を写す（2026-12-26 から）。Slack に新規ダウンロード（うち日本）、再ダウンロード、アップデート、アプリ内課金（更新と返金を含む）の行を出す。
@@ -101,4 +101,4 @@ KPI（毎日）:
 ## 決めたこと
 
 - 本番 DB の読み取り専用のユーザーは手で作った（SELECT だけ）。migration にするとパスワードがリポジトリに入るため。
-- App Store の「App のプライバシー」は、操作の統計に合わせて PdM が直した（ユーザーに紐付く、トラッキングには使わない）。プライバシーポリシーは Plus の計画の段取り 5 で tateca-web に移すときに合わせる。
+- App Store の「App のプライバシー」は、操作の統計に合わせて PdM が直した（ユーザーに紐付く、トラッキングには使わない）。プライバシーポリシーは tateca-web に移すときに合わせる。
