@@ -42,7 +42,6 @@ PdM・Biz・エンジニア・AI エージェントが、Tateca が何をする�
 | 取引の日付 | 利用者が取引に指定する日時。取引に適用する為替レートは、この日時を UTC に直した日付のもの |
 | 最後に読み込んだ内容 | iOS アプリが、選択中のグループについて最後にサーバーから受け取ったグループ情報（グループ名・メンバー）・精算・取引履歴。アプリを終了しても端末に残る。通信できないときの表示は transaction R30 と group R14 で定める |
 | 作成日時 | 取引がシステムに記録された日時。取引履歴の並び順に使い、取引を更新しても変わらない |
-| Plus 会員 | 有料プラン Plus の有効期限内にある認証ユーザー。グループ参加上限を受けない（group R3）。詳しくは `requirements/subscription.md` |
 | Web 閲覧用のサービスアカウント | Tateca の Web（tateca.net）がサーバー側で使うアカウント。グループの精算・取引の閲覧に使う。読み取りだけが許され、変更はできない（transaction R22） |
 
 ## 共通の決まり
@@ -62,7 +61,7 @@ PdM・Biz・エンジニア・AI エージェントが、Tateca が何をする�
 | グループメンバー | `requirements/group-member.md` | 未参加メンバーの追加・削除 |
 | 取引 | `requirements/transaction.md` | 立替・返済の作成・取得・更新・削除、取引履歴、精算 |
 | イベントとレポート | `requirements/event.md` | グループのイベント（旅行やお出かけ）の管理、立替取引へのイベントの設定、イベントごとの総額と日常の月ごとの合計（レポート） |
-| Plus | `requirements/subscription.md` | 有料プランの購入の記録、状態の確認、App Store からの通知の反映、iOS の購入画面 |
+| 応援 | `requirements/support.md` | iOS アプリの設定から、運営者に好きな段階の金額を送る（App Store のアプリ内課金） |
 | 為替レート | `requirements/exchange-rate.md` | 為替レートの取得、内部 API による毎日の更新 |
 
 ## requirements の書き方
