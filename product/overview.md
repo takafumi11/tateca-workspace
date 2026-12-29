@@ -60,7 +60,8 @@ PdM・Biz・エンジニア・AI エージェントが、Tateca が何をする�
 | グループ | `requirements/group.md` | グループの作成・取得・一覧・名前の更新、招待トークンによる参加、脱退 |
 | グループメンバー | `requirements/group-member.md` | 未参加メンバーの追加・削除 |
 | 取引 | `requirements/transaction.md` | 立替・返済の作成・取得・更新・削除、取引履歴、精算 |
-| イベントとレポート | `requirements/event.md` | グループのイベント（旅行やお出かけ）の管理、立替取引へのイベントの設定、イベントごとの総額と日常の月ごとの合計（レポート） |
+| イベントとレポート | `requirements/event.md` | グループのイベント（旅行やお出かけ）の管理、立替取引へのイベントの設定、イベントごとの総額と日常の月ごとの合計、それぞれのカテゴリ別の内訳（レポート） |
+| カテゴリ | `requirements/category.md` | 支出の種類（既定の9つと、グループが足したもの）の管理、立替取引へのカテゴリの設定 |
 | 応援 | `requirements/support.md` | iOS アプリの設定から、運営者に好きな段階の金額を送る（App Store のアプリ内課金） |
 | 為替レート | `requirements/exchange-rate.md` | 為替レートの取得、内部 API による毎日の更新 |
 
