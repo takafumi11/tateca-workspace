@@ -37,7 +37,7 @@ System facts that cross repositories:
 ## Sources of Truth
 
 - `product/requirements/` is what was agreed. When requirements, tests, and code disagree, align them to the requirements. Changing the requirements needs PdM approval.
-- Tests prove each AC by carrying its ID (`{domain} R{n}-AC{m}`, for example `group R2-AC9`). A CI check compares the IDs tests verified with the IDs in `product/requirements/`, in both directions.
+- Tests prove each AC by carrying its ID (`{domain} R{n}-AC{m}`, for example `group R2-AC9`). An AC check compares the IDs tests verified with the IDs in `product/requirements/`, in both directions (in `tateca-backend`, `acceptance/run`, which `scripts/check` runs).
 - Code is the source of truth for details no AC decides.
 - The API shape and the errors each endpoint can return are defined in backend code: handler types and per-endpoint error declarations, compared both ways with what tests observe. Generate OpenAPI from them only when an external party needs it. Do not hand-write API contracts.
 - Reasons for technical choices go in the PR description and commits. Record a hard-to-reverse decision as an ADR in `decisions/`, creating the directory when the first one is needed.
@@ -49,6 +49,6 @@ System facts that cross repositories:
 - Implementation, investigation, bug fixes, and refactoring: use `/tateca-mode` (pstack's poteto-mode plus the Tateca rules in `.claude/skills/tateca-mode/SKILL.md`) in the implementation repository. It is linked from `~/.claude/skills/`, so it works in every Tateca repository.
 - For a new feature or a behavior change: requirements first (PdM approval), then black-box tests that carry the AC IDs and fail first, then the implementation, then verification on the running app, then the PR.
 - Automate first. Before asking the developer to click through a console or send screenshots (App Store Connect and Xcode Cloud, Railway, Cloudflare, Better Stack, GitHub), check whether an API or CLI can read or do it, and use that. When a credential is missing, ask for a key with the narrowest role that works, stored outside every repository and never pasted into chat. Fall back to manual steps only when no API or CLI exists, and say which step is manual and why. Human gates still apply to what an API call changes.
-- Human gates: requirements changes (PdM), API changes clients can see (response shapes and per-endpoint errors; old iOS app versions keep calling the API, so such a change is effectively irreversible), and merges that deploy (the API server, cloud resources, or app config). Agents merge other PRs after an independent verification and green CI; see `/tateca-mode`.
+- Human gates: requirements changes (PdM), API changes clients can see (response shapes and per-endpoint errors; old iOS app versions keep calling the API, so such a change is effectively irreversible), and merges that deploy (the API server, cloud resources, or app config). Agents merge other PRs after an independent verification and passing checks (for `tateca-backend`, the verifier's `scripts/check` run, since its CI no longer runs them; elsewhere, green CI); see `/tateca-mode`.
 
 The move from the old SDD process to this flow is in progress; see `plans/dev-flow.md`.

@@ -69,5 +69,5 @@ PdM・Biz・エンジニア・AI エージェントが、Tateca が何をする�
 - 1つのドメインにつき1つの文書を正本とする。
 - AC には `R{n}-AC{m}` の ID を本文に書く（例: `R2-AC9`）。文書の外から参照するときは、ドメイン名を付けて `group R2-AC9` と書く。
 - ID は一度振ったら変えない。新しい AC には次の番号を振り、削除した AC の番号は再利用しない。
-- テストは、確かめた AC の ID を持つ。requirements とテストの対応は CI で確かめる。
+- テストは、確かめた AC の ID を持つ。requirements とテストの対応は AC check で確かめる（tateca-backend では `scripts/check` が流す `acceptance/run`）。
 - 要件や AC を変えるときは、PdM が承認する。
