@@ -33,5 +33,5 @@ iOS アプリの設定から、運営者に応援（App Store の消耗型のア
      - en 説明文: 「Totally free – No ads, no fees, no subscriptions」→「Free – No ads, no subscriptions. Every feature is free; tips are optional」
      - en の宣伝文（free and ad-free）とキーワードは、そのままで正しい。
    - App Privacy: サーバーにもアプリにも購入の記録を残さないので、「購入」のデータは集めない扱いのままにする。Firebase Analytics の応援のイベントが、購入の履歴に当たるかは出す前に確かめる。
-   - App Store のサーバー通知の URL は設定しない（受ける先がない）。
+   - App Store のサーバー通知（Version 2）は、AWS の Lambda（tateca-infrastructure の `TatecaStoreNotificationsStack`）で受ける。応援の購入・返金を、届いたときに Slack に知らせるだけで、何も記録しない。URL は本番と Sandbox の両方に設定済み（2026-12-31）。件数と売上の正本は、今までどおり売上レポート。
 3. 1.51.0 が配信されたら、KPI セッションが売上レポートの SKU を確かめる。この計画を消す。
